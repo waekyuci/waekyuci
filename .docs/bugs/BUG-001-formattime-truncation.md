@@ -1,4 +1,4 @@
-# BUG-001: formatTime 밀리초 절단 오차
+# BUG-001: formatTime 밀리초 절단 오차  ✅ RESOLVED
 
 ## 재현 조건
 `MarkerWriter::formatTime(double seconds, bool vtt)` 호출 시 소수부가

@@ -26,10 +26,13 @@ bool MarkerWriter::writeVTT(const std::vector<TranscriptSegment>& segments,
 }
 
 juce::String MarkerWriter::formatTime(double seconds, bool vtt) {
-    int h  = (int)(seconds / 3600);
-    int m  = (int)(seconds / 60) % 60;
-    int s  = (int)seconds % 60;
-    int ms = (int)(std::fmod(seconds, 1.0) * 1000.0);
+    // Decompose from rounded total milliseconds to avoid floating-point
+    // truncation (e.g. 4.8s -> 799ms instead of 800ms). See BUG-001.
+    auto totalMs = (juce::int64) std::llround(seconds * 1000.0);
+    int ms = (int)(totalMs % 1000); totalMs /= 1000;
+    int s  = (int)(totalMs % 60);   totalMs /= 60;
+    int m  = (int)(totalMs % 60);   totalMs /= 60;
+    int h  = (int) totalMs;
     // SRT uses comma, VTT uses dot
     return juce::String::formatted(vtt ? "%02d:%02d:%02d.%03d"
                                        : "%02d:%02d:%02d,%03d",
