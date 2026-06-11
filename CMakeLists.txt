@@ -55,3 +55,47 @@ target_link_libraries(waekyuci PRIVATE
     juce::juce_recommended_lto_flags
     juce::juce_recommended_warning_flags
 )
+
+#==============================================================================
+# Tests — console runner built on juce::UnitTest, registered with CTest
+#==============================================================================
+enable_testing()
+
+juce_add_console_app(waekyuci_tests PRODUCT_NAME "waekyuci_tests")
+
+juce_generate_juce_header(waekyuci_tests)
+
+target_sources(waekyuci_tests PRIVATE
+    Tests/TestMain.cpp
+    Tests/RingBufferTest.cpp
+    Tests/MarkerWriterTest.cpp
+    Tests/PluginProcessorTest.cpp
+    Source/PluginProcessor.cpp
+    Source/PluginEditor.cpp
+    Source/ModelManager.cpp
+    Source/MarkerWriter.cpp
+    Source/TranscriptionWorker.cpp
+)
+
+target_include_directories(waekyuci_tests PRIVATE
+    Source
+    deps/whisper.cpp
+)
+
+target_compile_definitions(waekyuci_tests PRIVATE
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+    JUCE_UNIT_TESTS=1
+)
+
+target_link_libraries(waekyuci_tests PRIVATE
+    juce::juce_audio_utils
+    juce::juce_audio_processors
+    juce::juce_gui_basics
+    juce::juce_gui_extra
+    whisper
+    juce::juce_recommended_config_flags
+    juce::juce_recommended_warning_flags
+)
+
+add_test(NAME waekyuci_tests COMMAND waekyuci_tests)
